@@ -66,7 +66,7 @@
     .extra a { display:flex; align-items:center; background:#16213e; color:#4ade80; border:2px solid #4ade80;
                border-radius:12px; font-size:16px; padding:12px 20px; text-decoration:none; touch-action:manipulation; }
     .extra a:active { background:#4ade80; color:#0f0f1e; }
-    .gear-btn { width:44px; height:44px; display:none; align-items:center; justify-content:center; padding:0; font-size:0; flex-shrink:0; }
+    .gear-btn { width:44px; height:44px; display:flex; align-items:center; justify-content:center; padding:0; font-size:0; flex-shrink:0; }
     .gear-btn svg { width:26px; height:26px; transition:transform .3s; }
     .gear-btn.active { background:#4ade80; color:#0f0f1e; }
     .gear-btn.active svg { transform:rotate(90deg); }
@@ -99,32 +99,83 @@
              font-family:'Press Start 2P',monospace; font-size:14px; }
 #pm-resume:active { background:#22c55e; }
     #btn-up{grid-area:up} #btn-down{grid-area:down} #btn-left{grid-area:left} #btn-right{grid-area:right}
+    .layout { display:flex; flex-direction:column; align-items:center; width:100%; }
+.game-col { display:flex; flex-direction:column; align-items:center; }
+.info { display:none; }
+
+@media (hover:hover) and (pointer:fine) {
+    body { justify-content:center; padding-top:0; }
+    .layout { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
+    canvas { width:min(580px, 68dvh, 55vw); }
+    h1 { font-size:32px; }
+    #score { font-size:34px; margin-bottom:14px; }
+    .title-row { margin:0 0 10px; gap:18px; }
+    .gear-btn { width:54px; height:54px; cursor:pointer; }
+    .gear-btn svg { width:32px; height:32px; }
+
+    .info { display:block; justify-self:end; margin-right:40px; background:#16213e;
+            border:2px solid #4ade80; border-radius:16px; padding:18px 20px; min-width:210px;
+            box-shadow:0 0 30px rgba(74,222,128,.15); }
+    .info h3 { margin:0 0 14px; font-family:'Press Start 2P',monospace; font-weight:normal;
+               font-size:13px; color:#4ade80; text-align:center; }
+    .info ul { list-style:none; margin:0; padding:0; }
+    .info li { display:flex; justify-content:space-between; align-items:center; gap:14px;
+               padding:6px 0; font-size:22px; }
+    .info li span { display:flex; gap:4px; }
+    .info p { margin:12px 0 0; font-size:17px; color:#aaa; text-align:center; }
+    kbd { font-family:'Press Start 2P',monospace; font-size:10px; color:#4ade80; background:#0f0f1e;
+          border:2px solid #4ade80; border-radius:6px; padding:5px 7px; }
+    /* Leaderboard permanen di kanan, tombol Skor tidak dipakai */
+    #pm-board { display:none; }
+    #board-close { display:none; }
+    #board-modal, #board-modal[hidden] {
+        display:block !important; position:static; background:none; padding:0; z-index:auto;
+        justify-self:start; margin-left:40px; width:100%; max-width:300px;
+    }
+    #leaderboard { max-width:none; max-height:80dvh; animation:none; padding:18px 20px;
+                   box-shadow:0 0 30px rgba(74,222,128,.15); }
+    #leaderboard h2 { font-size:13px; margin-bottom:14px; }
+    #leaderboard-list li { font-size:22px; padding:4px 0; }
+}
 </style>
 </head>
 <body>
 
+<div class="layout">
+<aside class="info">
+    <h3>Control</h3>
+    <ul>
+        <li><span><kbd>W</kbd><kbd>↑</kbd></span> Up</li>
+        <li><span><kbd>A</kbd><kbd>←</kbd></span> Left</li>
+        <li><span><kbd>S</kbd><kbd>↓</kbd></span> Down</li>
+        <li><span><kbd>D</kbd><kbd>→</kbd></span> Right</li>
+        <li><span><kbd>P</kbd><kbd>Esc</kbd></span> Pause</li>
+        <li><span><kbd>Space</kbd></span> Restart</li>
+    </ul>
+</aside>
+<div class="game-col">
 <div class="title-row">
     <h1>Snake Game GO</h1>
-    <button id="btn-menu" class="gear-btn" aria-label="Jeda dan menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="19.41,10.29 22.10,10.58 22.10,13.42 19.41,13.71 18.45,16.03 20.15,18.14 18.14,20.15 16.03,18.45 13.71,19.41 13.42,22.10 10.58,22.10 10.29,19.41 7.97,18.45 5.86,20.15 3.85,18.14 5.55,16.03 4.59,13.71 1.90,13.42 1.90,10.58 4.59,10.29 5.55,7.97 3.85,5.86 5.86,3.85 7.97,5.55 10.29,4.59 10.58,1.90 13.42,1.90 13.71,4.59 16.03,5.55 18.14,3.85 20.15,5.86 18.45,7.97"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    <button id="btn-menu" class="gear-btn" aria-label="Paused Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="19.41,10.29 22.10,10.58 22.10,13.42 19.41,13.71 18.45,16.03 20.15,18.14 18.14,20.15 16.03,18.45 13.71,19.41 13.42,22.10 10.58,22.10 10.29,19.41 7.97,18.45 5.86,20.15 3.85,18.14 5.55,16.03 4.59,13.71 1.90,13.42 1.90,10.58 4.59,10.29 5.55,7.97 3.85,5.86 5.86,3.85 7.97,5.55 10.29,4.59 10.58,1.90 13.42,1.90 13.71,4.59 16.03,5.55 18.14,3.85 20.15,5.86 18.45,7.97"/><circle cx="12" cy="12" r="3.2"/></svg></button>
 </div>
 <div id="score">Score: 0</div>
 <canvas id="gameCanvas"></canvas>
 <div id="status"></div>
-
+</div>
+<div id="board-modal" hidden role="dialog" aria-modal="true" aria-labelledby="board-title">
+    <div id="leaderboard">
+        <h2 id="board-title">Leaderboard</h2>
+        <ol id="leaderboard-list"><li>Loading...</li></ol>
+        <button id="board-close">TUTUP</button>
+    </div>
+</div>
+</div>
 <div class="mobile-controls">
     <div class="dpad">
         <button id="btn-up" aria-label="Atas">▲</button>
         <button id="btn-left" aria-label="Kiri">◀</button>
         <button id="btn-down" aria-label="Bawah">▼</button>
         <button id="btn-right" aria-label="Kanan">▶</button>
-    </div>
-</div>
-
-<div id="board-modal" hidden role="dialog" aria-modal="true" aria-labelledby="board-title">
-    <div id="leaderboard">
-        <h2 id="board-title">Leaderboard</h2>
-        <ol id="leaderboard-list"><li>Loading...</li></ol>
-        <button id="board-close">TUTUP</button>
     </div>
 </div>
 <div id="pause-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
@@ -162,6 +213,8 @@
     </div>
 </div>
 
+<footer>&copy; 2026 Ariel Diga Arminda. all rights reserved</footer>
+
 <script>
 // ==== KONFIGURASI ====
 const SIZE = 400, GRID = 20, CELL = SIZE / GRID;
@@ -169,12 +222,12 @@ const BASE_SPEED = 150, MIN_SPEED = 60;   // ms per langkah ular
 const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 const START_HINT = isTouch
     ? "Press the arrow button below to start moving."
-    : "Press the arrow keys / WASD to start moving. Press Space to restart.";
+    : "Press the arrow keys / WASD to start moving";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 // Resolusi dikali devicePixelRatio supaya gambar tajam di layar HP/retina
-const dpr = window.devicePixelRatio || 1;
+const dpr = (window.devicePixelRatio || 1) * 1.5;
 canvas.width = SIZE * dpr;
 canvas.height = SIZE * dpr;
 ctx.scale(dpr, dpr);
@@ -238,7 +291,7 @@ function syncMenu() {
 function openPauseMenu() {
     if (started() && !gameOver) {
         paused = true;
-        statusEl.innerText = "Paused. Tap the gear icon to continue.";
+        statusEl.innerText = isTouch ? "Paused. Tap the gear icon to continue." : "Paused. Press P to continue.";
     }
     menuOpen = true; syncMenu();
 }
@@ -251,7 +304,8 @@ document.addEventListener("keydown", (e) => {
     if (modalOpen) return;   // saat kotak nama terbuka, biarkan keyboard dipakai untuk mengetik
     const key = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
-    if (key === "p") return togglePause();
+    if (!boardModal.hidden) return;   // saat leaderboard terbuka, abaikan tombol game
+    if (key === "p" || key === "escape") return togglePause();
     if (gameOver && key === " ") return restartGame();
 
     if (key === "arrowup" || key === "w") changeDirection("up");
