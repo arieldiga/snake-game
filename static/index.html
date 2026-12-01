@@ -59,8 +59,8 @@
 </head>
 <body>
 
-<h1>🐍 Snake Game</h1>
-<div id="score">Skor: 0</div>
+<h1>Snake Game GO</h1>
+<div id="score">Score: 0</div>
 <canvas id="gameCanvas"></canvas>
 <div id="status"></div>
 
@@ -73,27 +73,27 @@
     </div>
     <button id="btn-menu" class="gear-btn" aria-label="Jeda dan menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="19.41,10.29 22.10,10.58 22.10,13.42 19.41,13.71 18.45,16.03 20.15,18.14 18.14,20.15 16.03,18.45 13.71,19.41 13.42,22.10 10.58,22.10 10.29,19.41 7.97,18.45 5.86,20.15 3.85,18.14 5.55,16.03 4.59,13.71 1.90,13.42 1.90,10.58 4.59,10.29 5.55,7.97 3.85,5.86 5.86,3.85 7.97,5.55 10.29,4.59 10.58,1.90 13.42,1.90 13.71,4.59 16.03,5.55 18.14,3.85 20.15,5.86 18.45,7.97"/><circle cx="12" cy="12" r="3.2"/></svg></button>
     <div class="extra" id="game-menu" hidden>
-        <button id="btn-restart">🔄 Main Lagi</button>
+        <button id="btn-restart">Restart</button>
         <a id="btn-home" href="https://portofolio-arieldigaarminda.vercel.app/">🏠 Ke Portofolio</a>
     </div>
 </div>
 
 <div id="leaderboard">
-    <h2>🏆 Leaderboard</h2>
-    <ol id="leaderboard-list"><li>Memuat...</li></ol>
+    <h2>Leaderboard</h2>
+    <ol id="leaderboard-list"><li>Loading...</li></ol>
 </div>
 
 <div id="name-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
-        <h2 id="modal-title">💀 Game Over!</h2>
-        <p>Skor kamu</p>
+        <h2 id="modal-title">Game Over!</h2>
+        <p>Your Score</p>
         <div class="modal-score" id="modal-score">0</div>
-        <div id="modal-record" hidden>🏆 Rekor baru!</div>
-        <label for="name-input">Nama untuk leaderboard</label>
-        <input id="name-input" type="text" maxlength="20" placeholder="Nama kamu" autocomplete="off">
+        <div id="modal-record" hidden>New High Score!</div>
+        <label for="name-input">Name for the leaderboard</label>
+        <input id="name-input" type="text" maxlength="20" placeholder="Your Name" autocomplete="off">
         <div class="modal-actions">
-            <button id="modal-skip">Lewati</button>
-            <button id="modal-save">Simpan</button>
+            <button id="modal-skip">Skip</button>
+            <button id="modal-save">Save</button>
         </div>
     </div>
 </div>
@@ -104,8 +104,8 @@ const SIZE = 400, GRID = 20, CELL = SIZE / GRID;
 const BASE_SPEED = 150, MIN_SPEED = 60;   // ms per langkah ular
 const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 const START_HINT = isTouch
-    ? "Tekan tombol panah di bawah untuk mulai bergerak."
-    : "Tekan tombol panah / WASD untuk mulai gerak. Tekan Spasi untuk restart.";
+    ? "Press the arrow button below to start moving."
+    : "Press the arrow keys / WASD to start moving. Press Space to restart.";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -157,7 +157,7 @@ function togglePause() {
     paused = !paused;
     menuOpen = paused;   // menu (Main Lagi & Portofolio) muncul saat dijeda
     document.getElementById("status").innerText = paused
-        ? (isTouch ? "Dijeda. Ketuk ikon gear untuk lanjut." : "Dijeda. Tekan P untuk lanjut.") : "";
+        ? (isTouch ? "Paused. Tap the gear icon to continue." : "Paused. Press P to continue.") : "";
     syncMenu();
 }
 
@@ -266,10 +266,10 @@ function render(now) {
         ctx.fillStyle = "white";
         ctx.textAlign = "center";
         ctx.font = "24px Arial";
-        ctx.fillText(paused ? "Dijeda" : "Game Over!", SIZE / 2, SIZE / 2 - 10);
+        ctx.fillText(paused ? "Paused" : "Game Over!", SIZE / 2, SIZE / 2 - 10);
         if (gameOver) {
             ctx.font = "16px Arial";
-            ctx.fillText(isTouch ? "Ketuk Main Lagi di bawah" : "Tekan Spasi untuk main lagi", SIZE / 2, SIZE / 2 + 20);
+            ctx.fillText(isTouch ? "Tap Play Again" : "Press Space to Restart", SIZE / 2, SIZE / 2 + 20);
         }
     }
 }
@@ -393,7 +393,7 @@ function drawSnake(t, now) {
 
 // ==== SKOR & GAME OVER ====
 function updateScoreText() {
-    document.getElementById("score").innerText = "Skor: " + score + "  |  Terbaik: " + highScore;
+    document.getElementById("score").innerText = "Score: " + score + "  |  Your Best Score: " + highScore;
 }
 
 // Menampilkan kotak nama bertema game. Mengembalikan Promise: nama (string) atau null jika dilewati.
@@ -427,7 +427,7 @@ function endGame() {
     gameOver = true;
     syncMenu();
     const finalScore = score, isRecord = score > bestAtStart;
-    document.getElementById("status").innerText = "Game selesai dengan skor " + finalScore;
+    document.getElementById("status").innerText = "Game finished with a score" + finalScore;
     if (finalScore === 0) return;   // skor 0 tidak perlu masuk leaderboard
 
     // Jeda sebentar agar pemain sempat melihat layar Game Over sebelum kotak nama muncul
@@ -457,9 +457,9 @@ async function submitScore(playerName, finalScore) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ player_name: playerName, score: finalScore })
         });
-        if (!res.ok) console.error("Server menolak skor:", await res.text());
+        if (!res.ok) console.error("Server rejected the score:", await res.text());
     } catch (err) {
-        console.error("Gagal simpan skor:", err);
+        console.error("Failed to save score:", err);
     }
     loadLeaderboard();
 }
@@ -471,7 +471,7 @@ async function loadLeaderboard() {
         const data = await res.json();
         list.innerHTML = "";
         if (!data || data.length === 0) {
-            list.innerHTML = "<li>Belum ada skor.</li>";
+            list.innerHTML = "<li>No score yet.</li>";
             return;
         }
         data.forEach((entry) => {
@@ -480,8 +480,8 @@ async function loadLeaderboard() {
             list.appendChild(li);
         });
     } catch (err) {
-        console.error("Gagal ambil leaderboard:", err);
-        list.innerHTML = "<li>Gagal memuat leaderboard.</li>";
+        console.error("Failed to retrieve leaderboard:", err);
+        list.innerHTML = "<li>Failed to load leaderboard.</li>";
     }
 }
 
