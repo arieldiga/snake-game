@@ -8,17 +8,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
-     body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
-           font-family:'VT323',monospace; font-size:20px; color:white; margin-top:30px; }
+    html { height:100%; overflow:hidden; overscroll-behavior:none; }
+    body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
+        font-family:'VT323',monospace; font-size:20px; color:white; margin:0; padding-top:12px;
+        height:100vh; height:100dvh; box-sizing:border-box; overflow:hidden; overscroll-behavior:none; }
     h1, .modal-card h2, #leaderboard h2, .modal-score { font-family:'Press Start 2P',monospace; font-weight:normal; }
     h1 { color:#4ade80; font-size:26px; line-height:1.4; text-align:center; padding:0 10px;
          text-shadow:3px 3px 0 #15803d, 0 0 18px rgba(74,222,128,.55); letter-spacing:2px; }
     button, input, .extra a { font-family:inherit; }
-    canvas { width:400px; max-width:92vw; aspect-ratio:1/1; background:#0f0f1e;
+    canvas { width:min(400px, 92vw, 42dvh); aspect-ratio:1/1; background:#0f0f1e;
              border:3px solid #4ade80; border-radius:8px; touch-action:none; }
     #score { font-size:28px; margin-bottom:10px; }
     #status { margin-top:10px; font-size:20px; color:#aaa; min-height:20px; text-align:center; padding:0 10px; }
-    #leaderboard { margin:25px 0; background:#16213e; padding:15px 25px; border-radius:8px; min-width:250px; }
+    #board-modal { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(5,5,15,.75);
+                   display:flex; align-items:center; justify-content:center; z-index:210; padding:16px; }
+    #board-modal[hidden] { display:none !important; }
+    #leaderboard { background:#16213e; border:2px solid #4ade80; border-radius:16px; padding:20px 22px;
+                   width:100%; max-width:340px; max-height:80dvh; overflow-y:auto;
+                   box-shadow:0 0 40px rgba(74,222,128,.25); animation:pop .25s ease-out; }
+    #board-close { width:100%; margin-top:14px; padding:12px; background:#4ade80; color:#0f0f1e;
+                   border:2px solid #4ade80; border-radius:12px; cursor:pointer; touch-action:manipulation;
+                   font-family:'Press Start 2P',monospace; font-size:12px; }
     #leaderboard h2 { margin-top:0; font-size:14px; color:#4ade80; text-align:center; }
     #leaderboard-list { padding-left:20px; margin:0; }
     #leaderboard-list li { padding:3px 0; }
@@ -61,7 +71,7 @@
     .gear-btn.active { background:#4ade80; color:#0f0f1e; }
     .gear-btn.active svg { transform:rotate(90deg); }
     .title-row { display:flex; align-items:center; justify-content:center; gap:12px; width:100%;
-             box-sizing:border-box; padding:0 12px; margin:20px 0 14px; }
+        box-sizing:border-box; padding:0 12px; margin:6px 0 8px; }
 .title-row h1 { margin:0; }
 @media (hover:none) and (pointer:coarse) {
     .gear-btn { display:flex; }
@@ -110,9 +120,12 @@
     </div>
 </div>
 
-<div id="leaderboard">
-    <h2>Leaderboard</h2>
-    <ol id="leaderboard-list"><li>Loading...</li></ol>
+<div id="board-modal" hidden role="dialog" aria-modal="true" aria-labelledby="board-title">
+    <div id="leaderboard">
+        <h2 id="board-title">Leaderboard</h2>
+        <ol id="leaderboard-list"><li>Loading...</li></ol>
+        <button id="board-close">TUTUP</button>
+    </div>
 </div>
 <div id="pause-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
     <div class="pause-card">
@@ -257,9 +270,15 @@ document.addEventListener("keydown", (e) => {
 gearBtn.addEventListener("click", openPauseMenu);
 document.getElementById("pm-resume").addEventListener("click", closePauseMenu);
 document.getElementById("pm-restart").addEventListener("click", restartGame);
+const boardModal = document.getElementById("board-modal");
 document.getElementById("pm-board").addEventListener("click", () => {
-    menuOpen = false; syncMenu();   // game tetap dijeda, panel ditutup
-    document.getElementById("leaderboard").scrollIntoView({ behavior: "smooth" });
+    pauseModal.hidden = true;       // game tetap dijeda
+    boardModal.hidden = false;
+    loadLeaderboard();              // ambil skor terbaru
+});
+document.getElementById("board-close").addEventListener("click", () => {
+    boardModal.hidden = true;
+    pauseModal.hidden = false;      // kembali ke popup jeda
 });
 // Otomatis jeda kalau tab disembunyikan / pindah aplikasi
 document.addEventListener("visibilitychange", () => { if (document.hidden && !paused) togglePause(); });
