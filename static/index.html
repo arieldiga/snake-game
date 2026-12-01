@@ -4,16 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snake Game - Go Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
-    body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
-           font-family:Arial,sans-serif; color:white; margin-top:30px; }
-    h1 { color:#4ade80; }
+     body { background:#1a1a2e; display:flex; flex-direction:column; align-items:center;
+           font-family:'VT323',monospace; font-size:20px; color:white; margin-top:30px; }
+    h1, .modal-card h2, #leaderboard h2, .modal-score { font-family:'Press Start 2P',monospace; font-weight:normal; }
+    h1 { color:#4ade80; font-size:26px; line-height:1.4; text-align:center; padding:0 10px;
+         text-shadow:3px 3px 0 #15803d, 0 0 18px rgba(74,222,128,.55); letter-spacing:2px; }
+    button, input, .extra a { font-family:inherit; }
     canvas { width:400px; max-width:92vw; aspect-ratio:1/1; background:#0f0f1e;
              border:3px solid #4ade80; border-radius:8px; touch-action:none; }
-    #score { font-size:22px; margin-bottom:10px; }
-    #status { margin-top:10px; font-size:16px; color:#aaa; min-height:20px; text-align:center; padding:0 10px; }
+    #score { font-size:28px; margin-bottom:10px; }
+    #status { margin-top:10px; font-size:20px; color:#aaa; min-height:20px; text-align:center; padding:0 10px; }
     #leaderboard { margin:25px 0; background:#16213e; padding:15px 25px; border-radius:8px; min-width:250px; }
-    #leaderboard h2 { margin-top:0; font-size:18px; color:#4ade80; text-align:center; }
+    #leaderboard h2 { margin-top:0; font-size:14px; color:#4ade80; text-align:center; }
     #leaderboard-list { padding-left:20px; margin:0; }
     #leaderboard-list li { padding:3px 0; }
     #name-modal { position:fixed; inset:0; background:rgba(5,5,15,.75); display:flex;
@@ -23,9 +29,9 @@
                   width:100%; max-width:340px; text-align:center; box-shadow:0 0 40px rgba(74,222,128,.25);
                   animation:pop .25s ease-out; }
     @keyframes pop { from { transform:scale(.8); opacity:0; } to { transform:scale(1); opacity:1; } }
-    .modal-card h2 { margin:0 0 4px; color:#4ade80; font-size:26px; }
-    .modal-card p { margin:0; color:#aaa; font-size:14px; }
-    .modal-score { font-size:48px; font-weight:bold; margin:2px 0 6px; }
+    .modal-card h2 { margin:0 0 10px; color:#4ade80; font-size:26px; }
+    .modal-card p { margin:0; color:#aaa; font-size:20px; }
+    .modal-score { font-size:36px; font-weight:bold; margin:8px 0 10px; }
     #modal-record { color:#facc15; font-weight:bold; font-size:16px; margin-bottom:6px; }
     .modal-card label { display:block; margin:14px 0 6px; color:#aaa; font-size:14px; }
     #name-input { width:100%; box-sizing:border-box; padding:12px; font-size:18px; text-align:center;
@@ -50,16 +56,49 @@
     .extra a { display:flex; align-items:center; background:#16213e; color:#4ade80; border:2px solid #4ade80;
                border-radius:12px; font-size:16px; padding:12px 20px; text-decoration:none; touch-action:manipulation; }
     .extra a:active { background:#4ade80; color:#0f0f1e; }
-    .gear-btn { width:64px; height:64px; display:flex; align-items:center; justify-content:center; padding:0; font-size:0; }
-    .gear-btn svg { width:32px; height:32px; transition:transform .3s; }
+    .gear-btn { width:44px; height:44px; display:none; align-items:center; justify-content:center; padding:0; font-size:0; flex-shrink:0; }
+    .gear-btn svg { width:26px; height:26px; transition:transform .3s; }
     .gear-btn.active { background:#4ade80; color:#0f0f1e; }
     .gear-btn.active svg { transform:rotate(90deg); }
+    .title-row { display:flex; align-items:center; justify-content:center; gap:12px; width:100%;
+             box-sizing:border-box; padding:0 12px; margin:20px 0 14px; }
+.title-row h1 { margin:0; }
+@media (hover:none) and (pointer:coarse) {
+    .gear-btn { display:flex; }
+    h1 { font-size:16px; letter-spacing:1px; }
+}
+
+/* Panel jeda gaya pixel */
+#pause-modal { position:fixed; inset:0; background:rgba(5,5,15,.75); display:flex;
+               align-items:center; justify-content:center; z-index:90; padding:16px; }
+#pause-modal[hidden] { display:none; }
+.pause-wrap { position:relative; width:100%; max-width:300px; padding-top:24px; animation:pop .25s ease-out; }
+.pause-title { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:1; white-space:nowrap;
+               background:#140c08; color:#ff5a36; font-family:'Press Start 2P',monospace; font-size:22px;
+               padding:14px 22px; border:4px solid #000; box-shadow:0 0 0 3px #ff9a4d;
+               text-shadow:3px 3px 0 #7c1d0a; }
+.pause-panel { background:#fcd9a4; border:4px solid #1a1a1a; padding:56px 20px 22px;
+               box-shadow:inset 4px 4px 0 #ffe9c7, inset -4px -4px 0 #e0a966; }
+.pm-row { display:flex; justify-content:center; gap:14px; }
+.pm-btn { width:52px; height:52px; border-radius:50%; background:#14b8a6; color:#fff; cursor:pointer;
+          border:4px solid #f0fdfa; box-shadow:0 0 0 3px #0f4c4c; display:flex; align-items:center;
+          justify-content:center; padding:0; text-decoration:none; touch-action:manipulation; }
+.pm-btn svg { width:24px; height:24px; }
+.pm-btn:active { transform:translateY(2px); background:#0d9488; }
+#pm-resume { width:100%; margin-top:20px; padding:14px 0; cursor:pointer; touch-action:manipulation;
+             font-family:'Press Start 2P',monospace; font-size:14px; color:#365314;
+             background:linear-gradient(#a3e635,#65a30d); border:4px solid #3f6212; border-radius:14px;
+             text-shadow:1px 1px 0 #d9f99d; }
+#pm-resume:active { transform:translateY(2px); }
     #btn-up{grid-area:up} #btn-down{grid-area:down} #btn-left{grid-area:left} #btn-right{grid-area:right}
 </style>
 </head>
 <body>
 
-<h1>Snake Game GO</h1>
+<div class="title-row">
+    <h1>Snake Game GO</h1>
+    <button id="btn-menu" class="gear-btn" aria-label="Jeda dan menu" aria-expanded="false"><svg viewBox="0 0 24 24" ...(isi svg gear tetap sama)...</svg></button>
+</div>
 <div id="score">Score: 0</div>
 <canvas id="gameCanvas"></canvas>
 <div id="status"></div>
@@ -71,18 +110,31 @@
         <button id="btn-down" aria-label="Bawah">▼</button>
         <button id="btn-right" aria-label="Kanan">▶</button>
     </div>
-    <button id="btn-menu" class="gear-btn" aria-label="Jeda dan menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="19.41,10.29 22.10,10.58 22.10,13.42 19.41,13.71 18.45,16.03 20.15,18.14 18.14,20.15 16.03,18.45 13.71,19.41 13.42,22.10 10.58,22.10 10.29,19.41 7.97,18.45 5.86,20.15 3.85,18.14 5.55,16.03 4.59,13.71 1.90,13.42 1.90,10.58 4.59,10.29 5.55,7.97 3.85,5.86 5.86,3.85 7.97,5.55 10.29,4.59 10.58,1.90 13.42,1.90 13.71,4.59 16.03,5.55 18.14,3.85 20.15,5.86 18.45,7.97"/><circle cx="12" cy="12" r="3.2"/></svg></button>
-    <div class="extra" id="game-menu" hidden>
-        <button id="btn-restart">Restart</button>
-        <a id="btn-home" href="https://portofolio-arieldigaarminda.vercel.app/">🏠 Ke Portofolio</a>
-    </div>
 </div>
 
 <div id="leaderboard">
     <h2>Leaderboard</h2>
     <ol id="leaderboard-list"><li>Loading...</li></ol>
 </div>
-
+<div id="pause-modal" hidden role="dialog" aria-modal="true" aria-label="Paused"></div>
+    <div class="pause-wrap">
+        <div class="pause-title">PAUSED</div>
+        <div class="pause-panel">
+            <div class="pm-row">
+                <button class="pm-btn" id="pm-restart" aria-label="Restart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><polyline points="20 3 20 8 15 8"/></svg>
+                </button>
+                <button class="pm-btn" id="pm-board" aria-label="Leaderboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><line x1="3.5" y1="6" x2="5" y2="6"/><line x1="3.5" y1="12" x2="5" y2="12"/><line x1="3.5" y1="18" x2="5" y2="18"/></svg>
+                </button>
+                <a class="pm-btn" id="pm-home" href="https://portofolio-arieldigaarminda.vercel.app/" aria-label="My Portfolio">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+                </a>
+            </div>
+            <button id="pm-resume">RESUME</button>
+        </div>
+    </div>
+</div>
 <div id="name-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
         <h2 id="modal-title">Game Over!</h2>
@@ -161,15 +213,26 @@ function togglePause() {
     syncMenu();
 }
 
-// Menu mobile: tampil saat dijeda atau saat game over
+// Panel jeda
 let menuOpen = false;
 const gearBtn = document.getElementById("btn-menu");
-const menuEl = document.getElementById("game-menu");
+const pauseModal = document.getElementById("pause-modal");
+const statusEl = document.getElementById("status");
 function syncMenu() {
-    const show = menuOpen || gameOver;
-    menuEl.hidden = !show;
-    gearBtn.classList.toggle("active", show);
-    gearBtn.setAttribute("aria-expanded", String(show));
+    pauseModal.hidden = !menuOpen;
+    gearBtn.classList.toggle("active", menuOpen);
+    gearBtn.setAttribute("aria-expanded", String(menuOpen));
+}
+function openPauseMenu() {
+    if (started() && !gameOver) {
+        paused = true;
+        statusEl.innerText = "Paused. Tap the gear icon to continue.";
+    }
+    menuOpen = true; syncMenu();
+}
+function closePauseMenu() {
+    if (paused && !gameOver) { paused = false; statusEl.innerText = ""; }
+    menuOpen = false; syncMenu();
 }
 
 document.addEventListener("keydown", (e) => {
@@ -192,11 +255,13 @@ document.addEventListener("keydown", (e) => {
             changeDirection(dir);
         });
     });
-gearBtn.addEventListener("click", () => {
-    if (gameOver || !started()) { menuOpen = !menuOpen; syncMenu(); }   // belum mulai / sudah game over: buka-tutup menu saja
-    else togglePause();                                                  // sedang main: jeda + buka menu
+gearBtn.addEventListener("click", openPauseMenu);
+document.getElementById("pm-resume").addEventListener("click", closePauseMenu);
+document.getElementById("pm-restart").addEventListener("click", restartGame);
+document.getElementById("pm-board").addEventListener("click", () => {
+    menuOpen = false; syncMenu();   // game tetap dijeda, panel ditutup
+    document.getElementById("leaderboard").scrollIntoView({ behavior: "smooth" });
 });
-document.getElementById("btn-restart").addEventListener("click", restartGame);
 // Otomatis jeda kalau tab disembunyikan / pindah aplikasi
 document.addEventListener("visibilitychange", () => { if (document.hidden && !paused) togglePause(); });
 
@@ -265,11 +330,11 @@ function render(now) {
         ctx.fillRect(0, 0, SIZE, SIZE);
         ctx.fillStyle = "white";
         ctx.textAlign = "center";
-        ctx.font = "24px Arial";
+        ctx.font = "18px 'Press Start 2P'";
         ctx.fillText(paused ? "Paused" : "Game Over!", SIZE / 2, SIZE / 2 - 10);
         if (gameOver) {
-            ctx.font = "16px Arial";
-            ctx.fillText(isTouch ? "Tap Play Again" : "Press Space to Restart", SIZE / 2, SIZE / 2 + 20);
+            ctx.font = "10px 'Press Start 2P'";
+            ctx.fillText(isTouch ? "Tap the gear to Restart" : "Press Space to Restart", SIZE / 2, SIZE / 2 + 24);
         }
     }
 }
@@ -393,7 +458,7 @@ function drawSnake(t, now) {
 
 // ==== SKOR & GAME OVER ====
 function updateScoreText() {
-    document.getElementById("score").innerText = "Score: " + score + "  |  Your Best Score: " + highScore;
+    document.getElementById("score").innerText = "Score: " + score + "  |  Best Score: " + highScore;
 }
 
 // Menampilkan kotak nama bertema game. Mengembalikan Promise: nama (string) atau null jika dilewati.
@@ -427,7 +492,7 @@ function endGame() {
     gameOver = true;
     syncMenu();
     const finalScore = score, isRecord = score > bestAtStart;
-    document.getElementById("status").innerText = "Game finished with a score" + finalScore;
+    document.getElementById("status").innerText = "Game finished with a score " + finalScore;
     if (finalScore === 0) return;   // skor 0 tidak perlu masuk leaderboard
 
     // Jeda sebentar agar pemain sempat melihat layar Game Over sebelum kotak nama muncul
